@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "FarmData": {
+      "title": "FarmData",
+      "description": "Farm environment configuration and state",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "temperature": { "type": "number" },
+        "humidity": { "type": "number" },
+        "precipitation": { "type": "number" },
+        "soilMoisture": { "type": "number" },
+        "diseaseRisk": { "type": "string" },
+        "crop": { "type": "string" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["userId", "crop", "updatedAt"]
+    },
+    "ChatHistory": {
+      "title": "ChatHistory",
+      "description": "History of messages",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "messages": { 
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": { "type": "string" },
+              "message": { "type": "string" }
+            }
+          }
+        },
+        "updatedAt": { "type": "number" }
+      }
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Stored farm production project cost estimations",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "area": { "type": "number" },
+        "items": { "type": "array" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["userId", "area", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/farmData/default": {
+      "schema": { "$ref": "#/entities/FarmData" },
+      "description": "Stores user's current farm data"
+    },
+    "/users/{userId}/chatData/default": {
+      "schema": { "$ref": "#/entities/ChatHistory" },
+      "description": "Stores user's chat history"
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Stores user's saved projects"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "AgroMind AI",
+  "description": "Um ecossistema inteligente de produção agrícola multicultura com diagnóstico por foto, irrigação e assistente agrônomo.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

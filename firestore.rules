@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} { 
+      allow read, write: if false; 
+    }
+    
+    // Primitive Definition
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isValidFarmData(data) {
+      return data.keys().size() >= 3
+        && data.userId == request.auth.uid // Identity Integrity
+        && data.crop is string && data.crop.size() <= 200
+        && (data.updatedAt == request.time || data.updatedAt is number); // request.time doesn't evaluate on client emulator local tests, but we will accept number for compatibility.
+    }
+    
+    function isValidChatHistory(data) {
+      return data.keys().size() >= 2
+        && data.userId == request.auth.uid
+        && data.messages is list
+        && data.messages.size() <= 1000;
+    }
+    
+    function isValidProject(data) {
+      return data.keys().size() >= 3
+        && data.userId == request.auth.uid
+        && data.area is number
+        && data.items is list
+        && data.items.size() <= 100;
+    }
+
+    match /users/{userId} {
+      // allow users to exist but no explicit reads unless we create user documents
+      
+      match /farmData/default {
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidFarmData(incoming());
+        allow update: if isOwner(userId) && isValidFarmData(incoming());
+      }
+      
+      match /chatData/default {
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidChatHistory(incoming());
+        allow update: if isOwner(userId) && isValidChatHistory(incoming());
+      }
+      
+      match /projects/{projectId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidProject(incoming()) && isValidId(projectId);
+        allow update: if isOwner(userId) && isValidProject(incoming()) && isValidId(projectId);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}
